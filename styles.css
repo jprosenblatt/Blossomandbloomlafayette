@@ -45,6 +45,11 @@ body {
 
 a { color: inherit; }
 
+::selection {
+  background: rgb(235 203 110 / .55);
+  color: var(--ink);
+}
+
 svg {
   width: 1.15em;
   height: 1.15em;
@@ -62,9 +67,9 @@ svg {
   flex: 1;
   width: min(100% - 2.5rem, 64rem);
   margin-inline: auto;
-  padding-block: clamp(2rem, .5rem + 3vw, 3.5rem) 1.5rem;
+  padding-block: clamp(1.25rem, .25rem + 3vw, 3.5rem) 1.5rem;
   display: grid;
-  gap: 2.5rem;
+  gap: 2rem;
   justify-items: center;
 }
 
@@ -89,8 +94,8 @@ svg {
 .arch {
   position: relative;
   isolation: isolate;
-  /* small enough on phones that her name shows on the first screen */
-  width: min(100%, 15rem);
+  /* small enough on phones that Call and Text show on the first screen */
+  width: min(100%, 14rem);
   margin-inline: auto;
 }
 
@@ -106,7 +111,8 @@ svg {
   width: 62%;
   aspect-ratio: 1;
   top: -6%;
-  left: -14%;
+  /* far enough out to read as a sun, close enough not to be cut off at 1024px */
+  left: -4%;
   border-radius: 50%;
   background: radial-gradient(circle at 40% 40%, var(--butter), rgb(235 203 110 / 0) 70%);
   opacity: .7;
@@ -138,25 +144,6 @@ svg {
 
 .portrait:hover img { scale: 1.015; }
 
-figcaption {
-  margin-top: 1.75rem;
-  text-align: center;
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 1.15rem;
-  text-wrap: balance;
-}
-
-figcaption a {
-  color: var(--plum);
-  text-decoration-thickness: 1px;
-  text-underline-offset: .25em;
-  text-decoration-color: rgb(132 90 136 / .4);
-  transition: text-decoration-color .3s;
-}
-
-figcaption a:hover { text-decoration-color: currentColor; }
-
 /* ---------- Name and intro ---------- */
 
 .details {
@@ -169,14 +156,14 @@ figcaption a:hover { text-decoration-color: currentColor; }
   .details { text-align: start; }
 }
 
-.details > * {
+/* only the name block rises in; the ways to reach her are there from the start */
+.details > :not(.order, .card, .save) {
   --stagger: 90ms;
   animation: rise .9s var(--ease) both;
   animation-delay: calc(var(--sibling-index, 0) * var(--stagger) + 150ms);
   animation-delay: calc(sibling-index() * var(--stagger) + 150ms);
 }
 
-.eyebrow,
 .role,
 .label,
 .btn,
@@ -184,16 +171,6 @@ figcaption a:hover { text-decoration-color: currentColor; }
 .footer {
   font-family: var(--sans);
   font-size-adjust: from-font;
-}
-
-.eyebrow {
-  margin: 0 0 1rem;
-  color: var(--plum);
-  font-size: .78rem;
-  font-weight: 500;
-  letter-spacing: .22em;
-  text-transform: uppercase;
-  text-wrap: balance;
 }
 
 h1 {
@@ -216,12 +193,15 @@ h1 span { display: block; }
   font-weight: 500;
   letter-spacing: .34em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
+/* the hairlines give way on small phones so the title stays on one line */
 .role::before,
 .role::after {
   content: "";
-  width: 2.25rem;
+  flex: 0 1 2.25rem;
+  min-width: .75rem;
   height: 1.5px;
   background: var(--gold);
 }
@@ -236,7 +216,7 @@ h1 span { display: block; }
   display: flex;
   justify-content: center;
   gap: .45rem;
-  margin: 1.5rem 0 1.25rem;
+  margin: 1.25rem 0 1rem;
 }
 
 @media (min-width: 56em) {
@@ -260,13 +240,22 @@ h1 span { display: block; }
   font-size: 1.4rem;
   font-style: italic;
   line-height: 1.4;
-  text-wrap: pretty;
+  text-wrap: balance;
+}
+
+.intro span {
+  display: block;
+  margin-top: .2rem;
+  color: var(--ink-soft);
+  font-size: 1.15rem;
+  font-style: normal;
 }
 
 .order {
-  margin: 1.25rem 0 1rem;
+  margin: 1rem 0;
   color: var(--ink-soft);
   font-size: 1.2rem;
+  line-height: 1.45;
   text-wrap: balance;
 }
 
@@ -316,7 +305,10 @@ h1 span { display: block; }
   text-decoration: none;
 }
 
-.row-link { transition: background-color .25s; }
+.row-link {
+  flex-wrap: nowrap;
+  transition: background-color .25s;
+}
 .row-link:hover { background: rgb(235 203 110 / .14); }
 
 .row-icon {
@@ -346,7 +338,8 @@ h1 span { display: block; }
   display: inline-flex;
   align-items: center;
   gap: .45rem;
-  padding: .6rem 1.1rem;
+  min-height: 2.75rem;
+  padding: .55rem 1.1rem;
   border-radius: 999px;
   border: 1.5px solid var(--ink);
   font-size: .9rem;
@@ -368,12 +361,21 @@ h1 span { display: block; }
   color: var(--cream);
 }
 
+/* a computer usually can't place a call, so Call doesn't lead there */
+@media (hover: hover) and (pointer: fine) {
+  .btn-solid {
+    background: transparent;
+    color: var(--ink);
+  }
+}
+
 .save {
   margin-top: 1rem;
   display: inline-flex;
   align-items: center;
   gap: .55rem;
-  padding: .55rem .25rem;
+  min-height: 2.75rem;
+  padding: .25rem;
   font-size: .95rem;
   font-weight: 500;
   text-decoration: underline;
@@ -404,11 +406,14 @@ a:focus-visible {
   padding: 2rem 1.25rem 2.5rem;
   color: var(--ink-soft);
   font-size: .8rem;
-  letter-spacing: .06em;
+  letter-spacing: .04em;
   text-align: center;
 }
 
-.footer p { margin: 0; }
+.footer p {
+  margin: 0;
+  text-wrap: balance;
+}
 
 /* ---------- Motion ---------- */
 

@@ -1,4 +1,4 @@
-/* Colors are sampled from Marci's arrangement: gerbera gold, butter and
+/* Colors are sampled from the arrangement photo: gerbera gold, butter and
    cream roses, mauve rose, statice plum, pink mum, hydrangea chartreuse,
    and the deep foliage green used for text. */
 :root {
@@ -67,7 +67,8 @@ svg {
   flex: 1;
   width: min(100% - 2.5rem, 64rem);
   margin-inline: auto;
-  padding-block: clamp(1.25rem, .25rem + 3vw, 3.5rem) 1.5rem;
+  /* room above the arch for the top of the vine */
+  padding-block: clamp(2.25rem, 1.25rem + 3vw, 3.5rem) 1.5rem;
   display: grid;
   gap: 2rem;
   justify-items: center;
@@ -75,6 +76,8 @@ svg {
 
 @media (min-width: 56em) {
   .page {
+    /* wider side margins so the vine outside the arch never meets the window edge */
+    width: min(100% - 6rem, 64rem);
     grid-template-columns: minmax(18rem, 26rem) minmax(0, 30rem);
     gap: clamp(3rem, 7vw, 6.5rem);
     align-items: center;
@@ -118,16 +121,6 @@ svg {
   opacity: .7;
 }
 
-/* gold hairline arch, offset like a pressed outline */
-.arch::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  translate: 1rem 1rem;
-  border: 1.5px solid var(--gold);
-  border-radius: 50% 50% 1.25rem 1.25rem / 40% 40% 1.25rem 1.25rem;
-}
 
 .arch img {
   display: block;
@@ -143,6 +136,59 @@ svg {
 }
 
 .portrait:hover img { scale: 1.015; }
+
+/* ---------- The vine ----------
+   Drawn in the arch's own 400 x 500 box (see the svg in index.html). On load
+   the stem grows up the left side and over the top; each leaf unfurls and
+   each blossom opens as the stem reaches it (their --t delays are timed to
+   the stem's easing). */
+
+.arch .vine {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: none;
+}
+
+.vine .stem {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 2.2;
+  stroke-dasharray: 1;
+  animation: grow 2.6s cubic-bezier(.3, .1, .25, 1) .5s both;
+}
+
+.vine .stem-b {
+  stroke-width: 1.8;
+  animation-duration: 1.3s;
+  animation-delay: 1.2s;
+}
+
+.vine .leaf,
+.vine .blossom,
+.vine .petals-g {
+  /* each piece is drawn around its own origin: the leaf's base, the flower's center */
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+.vine .leaf {
+  animation: unfurl .8s var(--ease) var(--t) both;
+}
+
+.vine .leaf.light { fill: var(--chartreuse); }
+.vine .leaf.dark { fill: var(--ink-soft); }
+
+.vine .blossom {
+  animation: open 1s var(--ease) var(--t) both;
+}
+
+.vine .petals-g { transition: rotate 1.6s var(--ease); }
+.portrait:hover .petals-g { rotate: 36deg; }
 
 /* ---------- Name and intro ---------- */
 
@@ -181,7 +227,19 @@ h1 {
   letter-spacing: -.01em;
 }
 
-h1 span { display: block; }
+h1 .line-two { display: block; }
+
+.amp {
+  color: var(--plum);
+  font-style: italic;
+  font-size: 1.12em;
+  line-height: 0;
+}
+
+/* beside the photo, the second line steps in like a set wordmark */
+@media (min-width: 56em) {
+  h1 .line-two { padding-inline-start: .7em; }
+}
 
 .role {
   margin: 1.25rem 0 0;
@@ -241,14 +299,6 @@ h1 span { display: block; }
   font-style: italic;
   line-height: 1.4;
   text-wrap: balance;
-}
-
-.intro span {
-  display: block;
-  margin-top: .2rem;
-  color: var(--ink-soft);
-  font-size: 1.15rem;
-  font-style: normal;
 }
 
 .order {
@@ -425,11 +475,25 @@ a:focus-visible {
   from { opacity: 0; scale: .97; }
 }
 
+@keyframes grow {
+  from { stroke-dashoffset: 1; }
+}
+
+@keyframes unfurl {
+  from { opacity: 0; scale: 0; rotate: -25deg; }
+}
+
+@keyframes open {
+  from { opacity: 0; scale: 0; rotate: -70deg; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .portrait,
-  .details > * { animation: none; }
+  .details > *,
+  .vine * { animation: none; }
 
   .arch img,
   .btn,
-  .row-icon { transition: none; }
+  .row-icon,
+  .vine .petals-g { transition: none; }
 }
